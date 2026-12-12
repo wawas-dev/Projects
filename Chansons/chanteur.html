@@ -98,6 +98,7 @@ async function charger() {
                 chansons
                     .filter(c => c.artiste === artiste)
                     .map(c => c.album)
+                    .filter(Boolean)
             );
 
             const ligne = document.createElement("tr");
@@ -112,13 +113,15 @@ async function charger() {
 
             valeurs.forEach((valeur, index) => {
                 const cellule = document.createElement("td");
+
                 if (index === 0) cellule.className = "icon";
                 if (index === 4) cellule.className = "description";
 
                 if (index === 1) {
                     const lien = document.createElement("a");
                     lien.textContent = artiste;
-                    lien.href = "albums.html?artiste=" + encodeURIComponent(artiste);
+                    lien.href = "albums.html?artiste=" +
+                        encodeURIComponent(artiste);
                     cellule.appendChild(lien);
                 } else {
                     cellule.textContent = valeur;
@@ -131,7 +134,8 @@ async function charger() {
         });
 
     } catch (e) {
-        zone.innerHTML = "<tr><td colspan='5'>Erreur de chargement du JSON.</td></tr>";
+        zone.innerHTML =
+            "<tr><td colspan='5'>Erreur de chargement du JSON.</td></tr>";
     }
 }
 
