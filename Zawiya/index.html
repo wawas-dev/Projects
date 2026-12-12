@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index of /Zawiya/</title>
+
+<style>
+body {
+    margin: 8px;
+    background: white;
+    color: black;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: 29px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    margin-top: 30px;
+    font-family: Georgia, serif;
+    font-size: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: monospace;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 8px 10px;
+    text-align: left;
+}
+
+th {
+    font-weight: bold;
+}
+
+tr:hover {
+    background: #f3f3f3;
+}
+
+a {
+    color: #0000ee;
+}
+
+a:visited {
+    color: #551a8b;
+}
+
+a:hover {
+    color: red;
+}
+
+.icon {
+    width: 25px;
+    font-size: 17px;
+}
+
+.description {
+    color: #222;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #999;
+    margin-top: 15px;
+}
+
+@media(max-width: 600px) {
+    .description {
+        display: none;
+    }
+
+    table {
+        font-size: 11px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Index of /Zawiya/</h1>
+
+<table>
+<thead>
+<tr>
+    <th></th>
+    <th>Name</th>
+    <th>Last modified</th>
+    <th>Size</th>
+    <th class="description">Description</th>
+</tr>
+</thead>
+
+<tbody id="liste">
+<tr>
+    <td class="icon">⬆️</td>
+    <td><a href="../">Parent Directory</a></td>
+    <td>-</td>
+    <td>-</td>
+    <td class="description">Retour à l'accueil</td>
+</tr>
+</tbody>
+</table>
+
+<hr>
+
+<script>
+const medias = [
+    {
+        nom: "WAZIFA.mp3",
+        type: "audio",
+        lien: "https://link-file.lovable.app/files/hmhwo4hggm/WAZIFA.mp3"
+    },
+    {
+        nom: "WAZIFA-MIN-SKEIKHINA-TARIQA-ALQASSAMIYYA-Copie.mp3",
+        type: "audio",
+        lien: "https://link-file.lovable.app/files/g7nhjs9lrt/WAZIFA-MIN-SKEIKHINA-TARIQA-ALQASSAMIYYA-Copie.mp3"
+    },
+    {
+        nom: "chant-zawiya-3.mp4",
+        type: "video",
+        lien: "https://link-file.lovable.app/files/3at37oudn1/chant-zawiya-3.mp4"
+    },
+    {
+        nom: "chant-zawiya-2.mp4.mp4",
+        type: "video",
+        lien: "https://link-file.lovable.app/files/7g58dceu4b/chant-zawiya-2.mp4.mp4"
+    },
+    {
+        nom: "chant-zawiya-1.mp4",
+        type: "video",
+        lien: "https://link-file.lovable.app/files/oc78msom6l/chant-zawiya-1.mp4"
+    }
+];
+
+const zone = document.getElementById("liste");
+
+function creerLigne(media) {
+    const tr = document.createElement("tr");
+
+    const icone = document.createElement("td");
+    icone.className = "icon";
+    icone.textContent = media.type === "audio" ? "♫" : "🎬";
+
+    const nom = document.createElement("td");
+    const lien = document.createElement("a");
+    lien.href = media.lien;
+    lien.textContent = media.nom;
+    lien.target = "_blank";
+    lien.rel = "noopener";
+    nom.appendChild(lien);
+
+    const date = document.createElement("td");
+    date.textContent = "-";
+
+    const taille = document.createElement("td");
+    taille.textContent = "-";
+
+    const description = document.createElement("td");
+    description.className = "description";
+    description.textContent =
+        media.type === "audio" ? "Fichier audio" : "Fichier vidéo";
+
+    tr.append(icone, nom, date, taille, description);
+
+    return tr;
+}
+
+function afficher(type, titre) {
+    const selection = medias.filter(media => media.type === type);
+
+    const titreSection = document.createElement("h2");
+    titreSection.textContent = titre;
+    document.body.insertBefore(titreSection, document.querySelector("hr"));
+
+    selection.forEach(media => {
+        zone.appendChild(creerLigne(media));
+    });
+}
+
+// Organiser les médias par catégorie
+afficher("audio", "Fichiers audio");
+afficher("video", "Fichiers vidéo");
+</script>
+
+</body>
+</html>
