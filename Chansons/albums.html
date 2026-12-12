@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albums</title>
+
+<style>
+body {
+    margin: 8px;
+    background: white;
+    color: black;
+    font-family: Arial, sans-serif;
+}
+h1 {
+    font-family: Georgia, serif;
+    font-size: 29px;
+    margin-bottom: 30px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: monospace;
+    font-size: 13px;
+}
+th, td {
+    padding: 8px 10px;
+    text-align: left;
+}
+tr:hover { background: #f3f3f3; }
+a { color: #0000ee; }
+a:visited { color: #551a8b; }
+a:hover { color: red; }
+.icon { width: 25px; font-size: 18px; }
+.description { color: #222; }
+hr {
+    border: 0;
+    border-top: 1px solid #999;
+    margin-top: 15px;
+}
+@media(max-width:600px) {
+    .description { display: none; }
+    table { font-size: 11px; }
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="titre">Index of /Albums/</h1>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Name</th>
+<th>Last modified</th>
+<th>Size</th>
+<th class="description">Description</th>
+</tr>
+</thead>
+<tbody id="liste">
+<tr><td colspan="5">Chargement...</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<script>
+async function charger() {
+    const zone = document.getElementById("liste");
+    const artiste = new URLSearchParams(location.search).get("artiste");
+
+    if (!artiste) {
+        zone.innerHTML = "<tr><td colspan='5'>Aucun artiste sélectionné.</td></tr>";
+        return;
+    }
+
+    document.getElementById("titre").textContent =
+        "Index of /" + artiste + "/";
+
+    try {
+        const reponse = await fetch("chansons_huggingface.json");
+        if (!reponse.ok) throw new Error();
+
+        const chansons = await reponse.json();
+
+        const comparer = new Intl.Collator("fr", {
+            numeric: true,
+            sensitivity: "base"
+        });
+
+        const albums = [...new Set(
+            chansons
+                .filter(c => c.artiste === artiste)
+                .map(c => c.album)
+                .filter(Boolean)
+        )].sort(comparer.compare);
+
+        zone.innerHTML = `
+            <tr>
+                <td class="icon">⬆️</td>
+                <td><a href="chanteur.html">Parent Directory</a></td>
+                <td>-</td><td>-</td><td>-</td>
+            </tr>
+        `;
+
+        albums.forEach(album => {
+            const nombre = chansons.filter(c =>
+                c.artiste === artiste && c.album === album
+            ).length;
+
+            const tr = document.createElement("tr");
+
+            const icone = document.createElement("td");
+            icone.className = "icon";
+            icone.textContent = "📁";
+            tr.appendChild(icone);
+
+            const nom = document.createElement("td");
+            const lien = document.createElement("a");
+            lien.textContent = album;
+            lien.href = "chansons.html?artiste=" +
+                encodeURIComponent(artiste) +
+                "&album=" + encodeURIComponent(album);
+            nom.appendChild(lien);
+            tr.appendChild(nom);
+
+            ["-", "-", nombre + " chansons"].forEach((valeur, i) => {
+                const td = document.createElement("td");
+                if (i === 2) td.className = "description";
+                td.textContent = valeur;
+                tr.appendChild(td);
+            });
+
+            zone.appendChild(tr);
+        });
+
+    } catch (e) {
+        zone.innerHTML = "<tr><td colspan='5'>Erreur de chargement du JSON.</td></tr>";
+    }
+}
+
+charger();
+</script>
+
+</body>
+</html>
