@@ -4,145 +4,75 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Albums</title>
-
 <style>
-body {
-    margin: 8px;
-    background: white;
-    color: black;
-    font-family: Arial, sans-serif;
-}
-h1 {
-    font-family: Georgia, serif;
-    font-size: 29px;
-    margin-bottom: 30px;
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: monospace;
-    font-size: 13px;
-}
-th, td {
-    padding: 8px 10px;
-    text-align: left;
-}
-tr:hover { background: #f3f3f3; }
-a { color: #0000ee; }
-a:visited { color: #551a8b; }
-a:hover { color: red; }
-.icon { width: 25px; font-size: 18px; }
-.description { color: #222; }
-hr {
-    border: 0;
-    border-top: 1px solid #999;
-    margin-top: 15px;
-}
-@media(max-width:600px) {
-    .description { display: none; }
-    table { font-size: 11px; }
-}
+body{font-family:Arial,sans-serif;margin:20px;background:white;color:black}
+h1{font:normal 28px Georgia,serif}
+table{width:100%;border-collapse:collapse;font:13px monospace}
+th,td{text-align:left;padding:8px 10px}
+th{border-bottom:1px solid #999}
+tr:hover{background:#f3f3f3}
+a{color:#00e;text-decoration:none}
+a:visited{color:#551a8b}
+a:hover{color:red;text-decoration:underline}
+.icon{width:25px}
+.icon img{width:20px;height:20px;vertical-align:middle}
+hr{border:0;border-top:1px solid #999}
 </style>
 </head>
-
 <body>
-
 <h1 id="titre">Index of /Albums/</h1>
-
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Name</th>
-<th>Last modified</th>
-<th>Size</th>
-<th class="description">Description</th>
-</tr>
-</thead>
-<tbody id="liste">
-<tr><td colspan="5">Chargement...</td></tr>
-</tbody>
-</table>
-
 <hr>
-
+<table>
+<thead><tr><th colspan="2">Name</th><th>Chansons</th><th>Description</th></tr></thead>
+<tbody id="liste"></tbody>
+</table>
+<hr>
 <script>
-async function charger() {
-    const zone = document.getElementById("liste");
-    const artiste = new URLSearchParams(location.search).get("artiste");
+const artiste=new URLSearchParams(location.search).get("artiste")||"";
+document.getElementById("titre").textContent="Index of /"+artiste+"/";
 
-    if (!artiste) {
-        zone.innerHTML = "<tr><td colspan='5'>Aucun artiste sélectionné.</td></tr>";
-        return;
-    }
+const albums={
+"Celine Dion":[
+"Courage","Encore un soir","Loved Me Back to Life",
+"Sans attendre","Taking Chances","D'elles","One Heart",
+"A New Day Has Come","Let's Talk About Love","Falling Into You",
+"The Colour of My Love","Unison","Celine Dion"
+],
+"J-J Goldman":[
+"Chansons pour les pieds - Jean‐Jacques Goldman",
+"En passant","Rouge","Fredericks Goldman Jones",
+"Non homologué","Entre gris clair et gris foncé",
+"Positif","Minoritaire","Démodé"
+],
+"Madonna":[
+"Madonna","Like a Virgin","True Blue","Like a Prayer",
+"I'm Breathless","Erotica","Bedtime Stories","Ray of Light",
+"Music","American Life","Confessions on a Dance Floor",
+"Hard Candy","MDNA","Rebel Heart","Madame X"
+],
+"Michael Jackson":[
+"Off the Wall","Thriller","Bad","Dangerous",
+"HIStory","Invincible","Xscape"
+]
+};
 
-    document.getElementById("titre").textContent =
-        "Index of /" + artiste + "/";
-
-    try {
-        const reponse = await fetch("chansons_huggingface.json");
-        if (!reponse.ok) throw new Error();
-
-        const chansons = await reponse.json();
-
-        const comparer = new Intl.Collator("fr", {
-            numeric: true,
-            sensitivity: "base"
-        });
-
-        const albums = [...new Set(
-            chansons
-                .filter(c => c.artiste === artiste)
-                .map(c => c.album)
-                .filter(Boolean)
-        )].sort(comparer.compare);
-
-        zone.innerHTML = `
-            <tr>
-                <td class="icon">⬆️</td>
-                <td><a href="artistes.html">Parent Directory</a></td>
-                <td>-</td><td>-</td><td>-</td>
-            </tr>
-        `;
-
-        albums.forEach(album => {
-            const nombre = chansons.filter(c =>
-                c.artiste === artiste && c.album === album
-            ).length;
-
-            const tr = document.createElement("tr");
-
-            const icone = document.createElement("td");
-            icone.className = "icon";
-            icone.textContent = "📁";
-            tr.appendChild(icone);
-
-            const nom = document.createElement("td");
-            const lien = document.createElement("a");
-            lien.textContent = album;
-            lien.href = "chansons.html?artiste=" +
-                encodeURIComponent(artiste) +
-                "&album=" + encodeURIComponent(album);
-            nom.appendChild(lien);
-            tr.appendChild(nom);
-
-            ["-", "-", nombre + " chansons"].forEach((valeur, i) => {
-                const td = document.createElement("td");
-                if (i === 2) td.className = "description";
-                td.textContent = valeur;
-                tr.appendChild(td);
-            });
-
-            zone.appendChild(tr);
-        });
-
-    } catch (e) {
-        zone.innerHTML = "<tr><td colspan='5'>Erreur de chargement du JSON.</td></tr>";
-    }
+const liste=document.getElementById("liste");
+function ligne(icone,nom,lien,nombre="-",description=""){
+ const tr=document.createElement("tr");
+ tr.innerHTML=`<td class="icon"><img src="${icone}"></td>
+ <td><a href="${lien}">${nom}</a></td>
+ <td>${nombre}</td><td>${description}</td>`;
+ liste.appendChild(tr);
 }
+ligne("https://www.apache.org/icons/back.png","Parent Directory","index.html");
 
-charger();
+const collator=new Intl.Collator("fr",{numeric:true,sensitivity:"base"});
+(albums[artiste]||[]).sort(collator.compare).forEach(album=>{
+ ligne("https://www.apache.org/icons/dir.png",
+ album+"/",
+ "chansons.html?artiste="+encodeURIComponent(artiste)+"&album="+encodeURIComponent(album),
+ "-", "Album de "+artiste);
+});
 </script>
-
 </body>
 </html>
