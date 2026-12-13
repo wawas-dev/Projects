@@ -1,121 +1,114 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
+
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Index of /Artistes/</title>
+
     <style>
-:root {
-    color-scheme:light;
-}
-* {
-    box-sizing:border-box;
-}
-body {
-    margin:18px 24px;
-    background:#fff;
-    color:#111;
-    font-family:Arial, sans-serif;
-    font-size:14px;
-}
-h1 {
-    font-family:Georgia,"Times New Roman",serif;
-    font-size:28px;
-    font-weight:normal;
-    margin:0 0 18px;
-}
-hr {
-    border:0;
-    border-top:1px solid #aaa;
-    margin:14px 0;
-}
-table {
-    border-collapse:collapse;
-    width:100%;
-    font-family:monospace;
-    font-size:14px;
-}
-th {
-    text-align:left;
-    border-bottom:1px solid #888;
-    padding:7px 8px;
-}
-td {
-    padding:6px 8px;
-    border-bottom:1px solid #eee;
-}
-tbody tr:hover {
-    background:#f3f6f9;
-}
-a {
-    color:#00e;
-    text-decoration:none;
-}
-a:hover {
-    text-decoration:underline;
-}
-img.icon {
-    width:16px;
-    height:16px;
-    vertical-align:middle;
-    margin-right:7px;
-}
-th:nth-child(2),td:nth-child(2) {
-    width:190px;
-}
-th:nth-child(3),td:nth-child(3) {
-    width:110px;
-    text-align:right;
-}
-th:nth-child(4),td:nth-child(4) {
-    width:150px;
-}
-.foot {
-    font-family:monospace;
-    color:#555;
-    font-size:12px;
-    margin-top:12px;
-}
-.crumb {
-    font-family:monospace;
-    font-size:13px;
-    margin:0 0 14px;
-}
-.crumb a {
-    color:#00e;
-}
+        /* Même apparence que coran.html */
+        body {
+            margin: 8px;
+            background: #fff;
+            color: #000;
+            font-family: "Times New Roman", Times, serif;
+        }
+
+        h1 {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 2em;
+            margin: 0.67em 0;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: auto;
+            white-space: nowrap;
+            font-family: monospace;
+            font-size: 13px;
+        }
+
+        th {
+            font-weight: bold;
+            text-align: center;
+            padding: 8px 10px;
+            border-bottom: 1px solid #999;
+        }
+
+        td {
+            padding: 3px 8px;
+            height: 20px;
+        }
+
+        th a,
+        a {
+            color: #00e;
+            text-decoration: underline;
+        }
+
+        a:hover {
+            color: #551a8b;
+        }
+
+        .icon {
+            width: 20px;
+            text-align: center;
+            padding: 2px 2px 2px 0;
+        }
+
+        .icon img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            vertical-align: middle;
+        }
+
+        .size {
+            text-align: right;
+        }
+
+        @media (max-width: 650px) {
+            .table-wrapper {
+                overflow-x: auto;
+            }
+        }
     </style>
 </head>
+
 <body>
+
     <h1>Index of /Artistes/</h1>
-    <div id="listing"></div>
-    <hr>
-    <div class="foot" id="count"></div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th><a href="#">Name</a></th>
+                    <th><a href="#">Last modified</a></th>
+                    <th><a href="#">Size</a></th>
+                    <th><a href="#">Description</a></th>
+                </tr>
+            </thead>
+
+            <tbody id="artist-list">
+                <tr>
+                    <td class="icon">
+                        <img src="https://www.apache.org/icons/back.png" alt="Parent directory">
+                    </td>
+                    <td><a href="../index.html">Parent Directory</a></td>
+                    <td></td>
+                    <td class="size">-</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
     <script>
-const artistes = [...new Set(BIBLIOTHEQUE.map(x => x[0]))].sort(natural);
-
-const items = artistes.map(a => {
-    const albums = new Set(
-        BIBLIOTHEQUE.filter(x => x[0] === a).map(x => x[1])
-    );
-
-    return row(
-        ICONS.dir,
-        a,
-        'albums.html?artiste=' + encodeURIComponent(a),
-        '—',
-        albums.size + ' albums',
-        ''
-    );
-});
-
-table(items);
-document.getElementById('count').textContent = artistes.length + ' artistes';
-    </script>
-
-    <script>
-const BIBLIOTHEQUE = [
+        // Bibliothèque musicale : les 1 340 chansons d'origine.
+        const BIBLIOTHEQUE = [
     [
         "Celine Dion",
         "1 - Courage",
@@ -10837,60 +10830,74 @@ const BIBLIOTHEQUE = [
         "Michael Jackson/Xscape - Michael Jackson/17 - Xscape Documentary.mp3"
     ]
 ];
-const ICONS = {
-    parent: 'https://www.apache.org/icons/back.png',
-    dir: 'https://www.apache.org/icons/dir.png',
-    audio: 'https://www.apache.org/icons/sound2.png'
-};
 
-const natural = (a, b) => a.localeCompare(
-    b,
-    undefined,
-    { numeric: true, sensitivity: 'base' }
-);
+        // Icônes Apache.
+        const ICONS = {
+            directory: "https://www.apache.org/icons/dir.png"
+        };
 
-const fmtSize = n => n
-    ? ((n / 1048576).toFixed(2) + ' MB')
-    : '—';
+        // Tri alphabétique naturel.
+        function natural(a, b) {
+            return a.localeCompare(b, undefined, {
+                numeric: true,
+                sensitivity: "base"
+            });
+        }
 
-const esc = s => String(s).replace(
-    /[&<>"']/g,
-    c => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    }[c])
-);
+        // Sécurise le texte affiché dans le HTML.
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
 
-const params = new URLSearchParams(location.search);
-const artist = params.get('artiste') || '';
-const album = params.get('album') || '';
+        // Prépare une ligne de dossier.
+        function createArtistRow(artist, albumCount) {
+            const link = "albums.html?artiste=" + encodeURIComponent(artist);
 
-function row(icon, name, href, date, size, desc = '') {
-    return `<tr>
-        <td><img class="icon" src="${icon}" alt=""> <a href="${href}">${esc(name)}</a></td>
-        <td>${date}</td>
-        <td>${size}</td>
-        <td>${desc}</td>
-    </tr>`;
-}
-
-function table(items) {
-    document.getElementById('listing').innerHTML = `
-        <table>
-            <thead>
+            return `
                 <tr>
-                    <th>Name</th>
-                    <th>Last modified</th>
-                    <th>Size</th>
-                    <th>Description</th>
+                    <td class="icon">
+                        <img src="${ICONS.directory}" alt="Dossier">
+                    </td>
+                    <td>
+                        <a href="${link}">${escapeHTML(artist)}</a>
+                    </td>
+                    <td>-</td>
+                    <td class="size">${albumCount} albums</td>
+                    <td></td>
                 </tr>
-            </thead>
-            <tbody>${items.join('')}</tbody>
-        </table>`;
-}
+            `;
+        }
+
+        // Récupère les artistes présents dans la bibliothèque.
+        function displayArtists() {
+            const artists = [...new Set(
+                BIBLIOTHEQUE.map(song => song[0])
+            )].sort(natural);
+
+            const artistList = document.getElementById("artist-list");
+
+            const rows = artists.map(artist => {
+                const albums = new Set(
+                    BIBLIOTHEQUE
+                        .filter(song => song[0] === artist)
+                        .map(song => song[1])
+                );
+
+                return createArtistRow(artist, albums.size);
+            });
+
+            artistList.insertAdjacentHTML("beforeend", rows.join(""));
+        }
+
+        // Affiche la liste une fois toutes les données chargées.
+        displayArtists();
     </script>
+
 </body>
 </html>
